@@ -199,12 +199,12 @@ export const quality = {
     {
       name: "Hồ sơ sản phẩm Cerinco",
       period: "Vietnam Value · Granite - Porcelain Tiles",
-      image: { src: "/images/certified/chungchi5.jpg", alt: "Hồ sơ sản phẩm Cerinco và biểu trưng Vietnam Value", fit: "contain" } satisfies PhotoRef,
+      image: { src: "/images/certified/chungchi7.png", alt: "Hồ sơ sản phẩm Cerinco và biểu trưng Vietnam Value", fit: "contain" } satisfies PhotoRef,
     },
     {
       name: "Hồ sơ sản phẩm Videcor",
       period: "Vietnam Value · Granite - Porcelain Tiles",
-      image: { src: "/images/certified/chungchi6.jpg", alt: "Hồ sơ sản phẩm Videcor và biểu trưng Vietnam Value", fit: "contain" } satisfies PhotoRef,
+      image: { src: "/images/certified/chungchi8.png", alt: "Hồ sơ sản phẩm Videcor và biểu trưng Vietnam Value", fit: "contain" } satisfies PhotoRef,
     },
   ],
   legalNote: "Mikado đồng thời sở hữu nhiều tài liệu pháp lý liên quan đến chứng nhận chất lượng, giấy phép kho bãi và giấy phép xuất nhập khẩu nguyên liệu thô. Các hồ sơ cụ thể được cung cấp theo yêu cầu trong quá trình hợp tác.",

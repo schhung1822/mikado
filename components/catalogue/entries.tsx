@@ -8,8 +8,10 @@ import {
   qualityFolio,
   thanksFolio,
 } from "@/lib/catalogue/contents";
+import { brandSingleSpreads } from "@/lib/catalogue/brand-single-pages";
 import { brandProductPages } from "@/lib/catalogue/products";
 import type { CatalogueEntry } from "@/lib/catalogue/types";
+import { BrandSingleSpread } from "./brand-single-spread";
 import { BRANDS_FOLIO, BrandsSpread } from "./brands-spread";
 import { BrandProductSpread } from "./brand-product-page";
 import { FactorySpread, MarketsSpread, PartnershipsSpread, QualitySpread } from "./capabilities-spreads";
@@ -26,8 +28,11 @@ import { ThanksSpread } from "./thanks-spread";
  * - Bìa đầu / bìa cuối: trang đơn, hiển thị độc lập và căn giữa.
  * - Nội dung: trang đơn ghép thành trang đôi khi xem desktop (mobile xem từng trang).
  * - Trang đôi 12–13 giới thiệu thông tin kỹ thuật và các dòng sản phẩm gạch men.
- * - Trang đôi sản phẩm của từng thương hiệu (lib/catalogue/products.ts → brandProductPages) xen kẽ nền
- *   trắng / xanh thương hiệu theo thứ tự. Thêm thương hiệu mới = thêm vào `brandProductPages`.
+ * - Trang đôi sản phẩm của từng thương hiệu chính (lib/catalogue/products.ts → brandProductPages) xen kẽ nền
+ *   trắng / xanh thương hiệu theo thứ tự.
+ * - Các thương hiệu còn lại mỗi thương hiệu một trang đơn, hai thương hiệu ghép một trang đôi
+ *   (lib/catalogue/brand-single-pages.ts → brandSingleSpreads); thương hiệu nào, nằm trang nào:
+ *   `singlePageBrandSpreads` trong lib/catalogue/contents.ts.
  * - Trang đôi "Đối tác & dự án" nằm sau toàn bộ sản phẩm, ngay trước "Lời cảm ơn".
  * - Trang đôi "Lời cảm ơn" (cuối nội dung, ngay trước bìa cuối): cả hai trang nền xanh.
  * Menu bên trái chỉ hiện `label`; với trang thương hiệu `label` là tên thương hiệu.
@@ -47,6 +52,16 @@ export const entries: CatalogueEntry[] = [
       label: page.brand.name,
       folio: folioText(page.folio),
       node: <BrandProductSpread page={page} tone={i % 2 === 0 ? "light" : "brand"} />,
+    }),
+  ),
+  ...brandSingleSpreads.map(
+    (spread, i): CatalogueEntry => ({
+      id: spread.id,
+      kind: "spread",
+      label: spread.label,
+      folio: folioText(spread.folio),
+      // Tiếp tục nhịp xen kẽ nền của các trang thương hiệu riêng phía trước.
+      node: <BrandSingleSpread spread={spread} tone={(brandProductPages.length + i) % 2 === 0 ? "light" : "brand"} />,
     }),
   ),
   { id: "partnerships", kind: "spread", label: "Đối tác & dự án", folio: folioText(partnershipsFolio), node: <PartnershipsSpread /> },

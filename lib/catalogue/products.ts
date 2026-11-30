@@ -1,14 +1,16 @@
-import { brands, type Brand } from "./brands";
+import { BRAND_ORDER, brands, type Brand } from "./brands";
 import { productFolio, productOrder, type Folio } from "./contents";
 import type { PhotoRef } from "./types";
 
 /**
  * DỮ LIỆU TRANG SẢN PHẨM THEO THƯƠNG HIỆU.
  *
- * Mỗi thương hiệu là MỘT TRANG ĐÔI của catalogue (không phải route), dựng từ cùng một template
- * (components/catalogue/brand-product-page.tsx): trang trái giới thiệu thương hiệu, trang phải trưng bày
- * mẫu gạch theo nhóm kích thước. Các trang có ảnh thật được khai báo trong `customPages`; các thương hiệu
- * còn lại dùng dữ liệu mẫu từ `demoPage`.
+ * Các thương hiệu chính (`productOrder` trong contents.ts) mỗi thương hiệu là MỘT TRANG ĐÔI; các thương hiệu còn lại
+ * dùng chung dữ liệu này nhưng mỗi thương hiệu chỉ chiếm một trang đơn (lib/catalogue/brand-single-pages.ts).
+ * Trang đôi riêng của mỗi thương hiệu (không phải route) dựng từ cùng một template
+ * (components/catalogue/brand-product-page.tsx): trang trái là tên thương hiệu, câu dẫn và gạch ốp tường;
+ * trang phải là gạch lát nền. Mỗi quy cách hiện đúng số mẫu trong `SPREAD_SAMPLE_COUNT` (5 bộ ốp / 10 mẫu lát).
+ * Các trang có ảnh thật được khai báo trong `customPages`; các thương hiệu còn lại dùng dữ liệu mẫu từ `demoPage`.
  *
  * DỮ LIỆU DEMO: nội dung giới thiệu và toàn bộ ảnh mẫu gạch bên dưới là TẠM (ảnh texture CC0 trong
  * public/images/products). Chưa có giá, mã sản phẩm, xuất xứ hay thông số kỹ thuật.
@@ -32,23 +34,38 @@ export interface SizeGroup {
   height: number;
   /** Chỉ cho gạch chữ nhật: "landscape" xoay ngang khung. Mặc định "portrait". Gạch vuông bỏ qua. */
   orientation?: "portrait" | "landscape";
-  /**
-   * Mỗi mẫu là MỘT ẢNH GHÉP 3 viên cùng bộ xếp chồng dọc (khung 2 : 3 với gạch 1 : 2). Các nhóm `stacked` liền nhau
-   * được trình bày thành từng cặp cạnh nhau; số cột tự co theo số bộ để giữ tất cả trên một hàng khi có thể.
-   */
+  /** Mỗi mẫu là MỘT ẢNH GHÉP 3 viên cùng bộ xếp chồng dọc (khung 2 : 3 với gạch 1 : 2). */
   stacked?: boolean;
-  /** Đưa nhóm sang vùng cuối trang giới thiệu thay cho ảnh nền, giúp bộ gạch chữ nhật có khung hiển thị lớn hơn. */
-  placement?: "about";
   /** Ứng dụng, ví dụ "Lát sàn" / "Ốp tường". Bỏ trống thì dòng ẩn. */
   application?: string;
   /** Bề mặt, ví dụ "Bóng, Matt". Bỏ trống thì dòng ẩn. */
   finish?: string;
   /**
-   * Các mẫu của nhóm. Bố cục theo lưới 5 cột: ô nhãn chiếm 2 cột đầu của hàng đầu cùng 3 mẫu đầu tiên,
-   * các mẫu tiếp theo xếp 5 mẫu mỗi hàng — thêm/bớt mẫu thì số hàng tự đổi.
+   * Các mẫu của nhóm, theo thứ tự hiển thị. Trang đôi thương hiệu chỉ lấy đúng số mẫu của quy cách
+   * (`spreadSamples` bên dưới); trang đơn thương hiệu hiện toàn bộ.
    */
   samples: Sample[];
 }
+
+/**
+ * SỐ MẪU MỖI QUY CÁCH TRÊN TRANG ĐÔI THƯƠNG HIỆU: gạch ốp tường (chữ nhật) 5 bộ — một hàng;
+ * gạch lát nền (vuông) 10 mẫu — hai hàng. Lưới 5 cột ở components/catalogue/brand-product-page.tsx.
+ */
+export const SPREAD_SAMPLE_COUNT = { wall: 5, floor: 10 } as const;
+
+/** Gạch chữ nhật = ốp tường (trang trái); gạch vuông = lát nền (trang phải). */
+export const isWallGroup = (group: Pick<SizeGroup, "width" | "height">) => group.width !== group.height;
+
+/**
+ * Các mẫu của một quy cách trên trang đôi thương hiệu, luôn đúng số lượng ở `SPREAD_SAMPLE_COUNT`:
+ * nhóm THIẾU ảnh thì lặp lại từ đầu danh sách để giữ nguyên bố cục (ô trùng là ô giữ chỗ — thêm mẫu thật vào
+ * `samples` thì ô trùng tự mất); nhóm THỪA thì chỉ lấy các mẫu đầu tiên.
+ */
+export const spreadSamples = (group: SizeGroup): Sample[] => {
+  const count = isWallGroup(group) ? SPREAD_SAMPLE_COUNT.wall : SPREAD_SAMPLE_COUNT.floor;
+  if (!group.samples.length) return [];
+  return Array.from({ length: count }, (_, i) => group.samples[i % group.samples.length]);
+};
 
 export interface BrandProductPage {
   /** Id mục trong trình xem và liên kết sâu (#id). */
@@ -65,19 +82,19 @@ export interface BrandProductPage {
     eyebrow: string;
     /** Nhãn nhỏ phía trên câu dẫn. */
     title: string;
-    /** Câu dẫn nổi bật (chữ lớn, nghiêng). */
+    /** Câu dẫn ngắn dưới tên thương hiệu — đoạn chữ duy nhất trên trang đôi thương hiệu. Để "" thì ẩn. */
     lead: string;
+    /** Đoạn giới thiệu và ý nổi bật: chỉ hiện ở trang đơn thương hiệu (brand-single-pages.ts). */
     paragraphs: string[];
     highlights: { title: string; text: string }[];
-    /** Ảnh tràn lề trái ở cuối trang. Bỏ trống thì không hiện. */
+    /** Ảnh thương hiệu (dùng ở trang đơn thương hiệu). Bỏ trống thì không hiện. */
     image?: PhotoRef;
   };
-  /** Trang phải — trưng bày sản phẩm. */
+  /** Sản phẩm theo quy cách: gạch chữ nhật (ốp tường) ở trang trái, gạch vuông (lát nền) ở trang phải. */
   products: {
+    /** Tiêu đề đầu trang phải. */
     title: string;
     groups: SizeGroup[];
-    /** Biến thể trình bày riêng cho thương hiệu có bộ ốp tường chính và dải gạch lát nền bổ trợ. */
-    layout?: "showcase";
   };
 }
 
@@ -95,14 +112,14 @@ const demoSamples = (count: number, start: number): Sample[] =>
   }));
 
 /**
- * Bốn nhóm kích thước (từ nhỏ đến lớn) với số mẫu DEMO: 3 + 2 mẫu cho gạch chữ nhật (2 hàng), 3 + 5 mẫu cho gạch vuông.
+ * Bốn nhóm kích thước (từ nhỏ đến lớn) với số mẫu DEMO theo `SPREAD_SAMPLE_COUNT`: 5 mẫu cho gạch chữ nhật, 10 mẫu cho gạch vuông.
  * `application`/`finish` là giá trị MINH HỌA lấy theo mẫu bố cục — cần xác nhận với từng thương hiệu.
  */
 const sizeGroups = (offset: number): SizeGroup[] => [
-  { id: "300x600", width: 300, height: 600, orientation: "landscape", application: "Ốp tường", finish: "Bóng, Matt", samples: demoSamples(5, offset) },
-  { id: "400x800", width: 400, height: 800, orientation: "landscape", application: "Ốp tường", finish: "Bóng, Matt", samples: demoSamples(5, offset + 2) },
-  { id: "600x600", width: 600, height: 600, application: "Lát sàn", finish: "Bóng, Matt", samples: demoSamples(8, offset + 1) },
-  { id: "800x800", width: 800, height: 800, application: "Lát sàn", finish: "Bóng, Matt", samples: demoSamples(8, offset + 4) },
+  { id: "300x600", width: 300, height: 600, orientation: "landscape", application: "Ốp tường", finish: "Bóng, Matt", samples: demoSamples(SPREAD_SAMPLE_COUNT.wall, offset) },
+  { id: "400x800", width: 400, height: 800, orientation: "landscape", application: "Ốp tường", finish: "Bóng, Matt", samples: demoSamples(SPREAD_SAMPLE_COUNT.wall, offset + 2) },
+  { id: "600x600", width: 600, height: 600, application: "Lát sàn", finish: "Bóng, Matt", samples: demoSamples(SPREAD_SAMPLE_COUNT.floor, offset + 1) },
+  { id: "800x800", width: 800, height: 800, application: "Lát sàn", finish: "Bóng, Matt", samples: demoSamples(SPREAD_SAMPLE_COUNT.floor, offset + 4) },
 ];
 
 /**
@@ -336,20 +353,33 @@ const squareTile = (brand: string, file: string, code: string): Sample => ({
 
 const mikadoTile = (file: string, code: string): Sample => squareTile("mikado", file, code);
 
+/**
+ * 7 mẫu thường; ba mẫu cao cấp `mikadoPremium600` nối vào sau cho đủ 10 mẫu của quy cách (xem `mikadoSamples`).
+ * Đã bỏ khỏi quy cách 600 × 600: MP 96.106, MP 96.117, MP 96.201.
+ */
 const mikado600: Sample[] = [
   mikadoTile("mp-96-101-mp-18-101", "MP 96.101"),
   mikadoTile("mp-96-102-mp-18-102", "MP 96.102"),
   mikadoTile("mp-96-104", "MP 96.104"),
   mikadoTile("mp-96-105-mp-18-105", "MP 96.105"),
-  mikadoTile("mp-96-106-mp-18-106", "MP 96.106"),
-  mikadoTile("mp-96-117-mp-18-117", "MP 96.117"),
-  mikadoTile("mp-96-119-mp-18-119", "MP 96.119"),
-  mikadoTile("mp-96-201-mp-18-201", "MP 96.201"),
+  mikadoTile("mp96-133", "MP 96.133"),
+  mikadoTile("mp96-166", "MP 96.166"),
+  mikadoTile("mp96-205", "MP 96.205"),
 ];
 
+/**
+ * Mẫu thứ 11 của quy cách 600 × 600 — nằm ngoài 10 ô nên ĐANG ẨN trên trang đôi (xếp sau cùng trong `mikadoSamples`).
+ * Chọn MP 96.119 vì cùng ảnh đó vẫn hiện ở nhóm 800 × 800 với mã MP 18.119. Muốn hiện lại: chuyển lên `mikado600`
+ * rồi đưa một mẫu khác xuống đây.
+ */
+const mikado600Overflow: Sample[] = [mikadoTile("mp-96-119-mp-18-119", "MP 96.119")];
+
+/** Hai mẫu matt đứng đầu, còn lại theo mã. MP 18.101 và MP 18.106 dùng ảnh riêng của khổ 800 × 800. */
 const mikado800: Sample[] = [
   mikadoTile("GP18.816M", "MP 18.816M"),
   mikadoTile("MP18110M", "MP 18.110M"),
+  mikadoTile("mp18-101", "MP 18.101"),
+  mikadoTile("mp18-106", "MP 18.106"),
   mikadoTile("mp-18-118", "MP 18.118"),
   mikadoTile("mp-96-119-mp-18-119", "MP 18.119"),
   mikadoTile("mp-18-161", "MP 18.161"),
@@ -365,40 +395,56 @@ const mikado800: Sample[] = [
 const cerinco600: Sample[] = [
   squareTile("cerinco", "cp-96-302-cp-18-302", "CP 96.302"),
   squareTile("cerinco", "cp-96-304", "CP 96.304"),
+  squareTile("cerinco", "cp96-307", "CP 96.307"),
   squareTile("cerinco", "cp-96-315", "CP 96.315"),
   squareTile("cerinco", "cp-96-401-cp-18-401", "CP 96.401"),
   squareTile("cerinco", "cp-96-403", "CP 96.403"),
   squareTile("cerinco", "cp-96-404-cp-18-404", "CP 96.404"),
   squareTile("cerinco", "cp-96-405", "CP 96.405"),
+  squareTile("cerinco", "cp96-412", "CP 96.412"),
+  squareTile("cerinco", "cp96-413", "CP 96.413"),
 ];
 
+/**
+ * 11 mẫu cho 10 ô: mẫu cuối (CP 18.401) ĐANG ẨN trên trang đôi — cùng ảnh đó vẫn hiện ở nhóm 600 × 600 với mã CP 96.401.
+ * Muốn hiện lại thì đổi chỗ với một mẫu phía trên.
+ */
 const cerinco800: Sample[] = [
+  squareTile("cerinco", "cp18-300", "CP 18.300"),
   squareTile("cerinco", "cp-18-301", "CP 18.301"),
   squareTile("cerinco", "cp-96-302-cp-18-302", "CP 18.302"),
   squareTile("cerinco", "cp-18-308", "CP 18.308"),
   squareTile("cerinco", "cp-18-309", "CP 18.309"),
-  squareTile("cerinco", "cp-96-401-cp-18-401", "CP 18.401"),
+  squareTile("cerinco", "cp18-318", "CP 18.318"),
   squareTile("cerinco", "cp-18-402", "CP 18.402"),
   squareTile("cerinco", "cp-96-404-cp-18-404", "CP 18.404"),
   squareTile("cerinco", "cp-18-406", "CP 18.406"),
   squareTile("cerinco", "cp18416", "CP 18.416"),
+  squareTile("cerinco", "cp-96-401-cp-18-401", "CP 18.401"),
 ];
 
 /**
  * Gạch vuông VIDECOR — mã VP 96.xxx thuộc khổ 600 × 600, VP 18.xxx thuộc khổ 800 × 800.
- * Ảnh có cả hai mã được dùng ở cả hai nhóm với caption tương ứng.
+ * Đã bỏ khỏi quy cách 600 × 600: VP 96.501, VP 96.502, VP 96.503, VP 96.504, VP 96.513 — các ảnh ghi cả hai mã
+ * (vp-96-50x-vp-18-50x) giờ chỉ còn dùng cho mã VP 18.50x ở nhóm 800 × 800.
  */
 const videcor600: Sample[] = [
-  squareTile("videcor", "vp-96-501-vp-18-501", "VP 96.501"),
-  squareTile("videcor", "vp-96-502-vp-18-502", "VP 96.502"),
-  squareTile("videcor", "vp-96-503-vp-18-503", "VP 96.503"),
-  squareTile("videcor", "vp-96-504-vp-18-504", "VP 96.504"),
-  squareTile("videcor", "vp-96-513", "VP 96.513"),
+  squareTile("videcor", "vp96-533", "VP 96.533"),
   squareTile("videcor", "vp-96-601", "VP 96.601"),
+  squareTile("videcor", "vp96-602", "VP 96.602"),
+  squareTile("videcor", "vp96-604", "VP 96.604"),
+  squareTile("videcor", "vp96-605", "VP 96.605"),
+  squareTile("videcor", "vp96-606", "VP 96.606"),
   squareTile("videcor", "vp-96-608", "VP 96.608"),
+  squareTile("videcor", "vp96-609", "VP 96.609"),
+  squareTile("videcor", "vp96-613", "VP 96.613"),
   squareTile("videcor", "vp-96-614", "VP 96.614"),
 ];
 
+/**
+ * 12 mẫu cho 10 ô: hai mẫu cuối (VP 18.621, VP 18.622) ĐANG ẨN trên trang đôi.
+ * Muốn hiện lại thì đổi chỗ với một mẫu phía trên.
+ */
 const videcor800: Sample[] = [
   squareTile("videcor", "vp-96-501-vp-18-501", "VP 18.501"),
   squareTile("videcor", "vp-96-502-vp-18-502", "VP 18.502"),
@@ -406,6 +452,9 @@ const videcor800: Sample[] = [
   squareTile("videcor", "vp-96-504-vp-18-504", "VP 18.504"),
   squareTile("videcor", "vp-18-506", "VP 18.506"),
   squareTile("videcor", "vp-18-509", "VP 18.509"),
+  squareTile("videcor", "vp18-513", "VP 18.513"),
+  squareTile("videcor", "vp18-581f", "VP 18.581F"),
+  squareTile("videcor", "vp18-582f", "VP 18.582F"),
   squareTile("videcor", "vp18-620", "VP 18.620"),
   squareTile("videcor", "vp18-621", "VP 18.621"),
   squareTile("videcor", "vp-18-622", "VP 18.622"),
@@ -426,17 +475,31 @@ const squareSamples = (brand: string, tiles: SquareTileDefinition[]): Record<"60
   "800x800": tiles.flatMap((tile) => (tile.code800 ? [squareTile(brand, tile.file, tile.code800)] : [])),
 });
 
+/**
+ * GOLDEN TILE — quy cách 600 × 600 đã thay TOÀN BỘ bằng bộ ảnh mới (10 mẫu).
+ * Các ảnh ghi cả hai mã (gp96-xxx-gp18-xxx) giờ chỉ còn dùng cho mã GP 18.xxx ở nhóm 800 × 800.
+ */
 const goldentileSquare = squareSamples("goldentile", [
-  { file: "gp18-707", code800: "GP 18.707" },
-  { file: "gp18-803", code800: "GP 18.803" },
-  { file: "gp96-703-gp18-703", code600: "GP 96.703", code800: "GP 18.703" },
-  { file: "gp96-704", code600: "GP 96.704" },
-  { file: "gp96-706-gp18-706", code600: "GP 96.706", code800: "GP 18.706" },
-  { file: "gp96-807-gp18-807", code600: "GP 96.807", code800: "GP 18.807" },
-  { file: "gp96-808-gp18-808", code600: "GP 96.808", code800: "GP 18.808" },
-  { file: "gp96-809-gp18-809", code600: "GP 96.809", code800: "GP 18.809" },
+  { file: "gp96-701", code600: "GP 96.701" },
+  { file: "gp96-702", code600: "GP 96.702" },
+  { file: "gp96-711", code600: "GP 96.711" },
+  { file: "gp96-766", code600: "GP 96.766" },
+  { file: "gp96-804", code600: "GP 96.804" },
+  { file: "gp96-806", code600: "GP 96.806" },
+  { file: "gp96-811", code600: "GP 96.811" },
+  { file: "gp96-812", code600: "GP 96.812" },
+  { file: "gp96-813", code600: "GP 96.813" },
   { file: "gp96-814", code600: "GP 96.814" },
-  { file: "gp96-815-gp18-815", code600: "GP 96.815", code800: "GP 18.815" },
+  { file: "gp96-703-gp18-703", code800: "GP 18.703" },
+  { file: "gp96-706-gp18-706", code800: "GP 18.706" },
+  { file: "gp18-707", code800: "GP 18.707" },
+  { file: "gp18-733", code800: "GP 18.733" },
+  { file: "gp18-803", code800: "GP 18.803" },
+  { file: "gp96-807-gp18-807", code800: "GP 18.807" },
+  { file: "gp96-808-gp18-808", code800: "GP 18.808" },
+  { file: "gp96-809-gp18-809", code800: "GP 18.809" },
+  { file: "gp18-810", code800: "GP 18.810" },
+  { file: "gp96-815-gp18-815", code800: "GP 18.815" },
 ]);
 
 const ferazaSquare = squareSamples("feraza", [
@@ -666,15 +729,19 @@ const mikado300x600: Sample[] = [
   mikadoSet("mp936-106-mpd936-106-mp936-107", ["MP936.106", "MPD936.106", "MP936.107"]),
   mikadoSet("mp936-200a-mpd936-200a-mp936-200", ["MP936.200A", "MPD936.200A", "MP936.200"]),
   mikadoSet("mp936-200b-mpd936-200b-mp936-200", ["MP936.200B", "MPD936.200B", "MP936.200"]),
+  mikadoSet("mp936-202v-mpd936-202-mp936-202", ["MP936.202V", "MPD936.202", "MP936.202"]),
+  mikadoSet("mp936-203v-mpd936-203-mp936-203", ["MP936.203V", "MPD936.203", "MP936.203"]),
 ];
 
 const mikado400x800: Sample[] = [
+  mikadoSet("mp948-105v-mpd948-105-mp948-105", ["MP948.105V", "MPD948.105", "MP948.105"]),
   mikadoSet("mp948-112-mpd948-112-mp948-113", ["MP948.112", "MPD948.112", "MP948.113"]),
+  mikadoSet("mp948-114-mpd948-114-mp948-115", ["MP948.114", "MPD948.114", "MP948.115"]),
   mikadoSet("mp948-201v-mpd948-201-mp948-201", ["MP948.201V", "MPD948.201", "MP948.201"]),
   mikadoSet("mp948-211v-mpd948-211-mp948-211", ["MP948.211V", "MPD948.211", "MP948.211"]),
 ];
 
-/** Bộ sưu tập gạch lát nền cao cấp MIKADO, quy cách 600 × 600 mm. */
+/** Ba mẫu gạch lát nền cao cấp MIKADO, quy cách 600 × 600 mm — hiện cùng nhóm 600 × 600, sau các mẫu thường. */
 const mikadoPremium600: Sample[] = [
   {
     image: {
@@ -716,6 +783,7 @@ const cerinco400x800: Sample[] = [
   stackedSet("cerinco", "cp948-400v-cpd9480-400-cp948-400", ["CP948.400V", "CPD948.400", "CP948.400"]),
   stackedSet("cerinco", "cp948-401v-cpd948-401-cp948-401", ["CP948.401V", "CPD948.401", "CP948.401"]),
   stackedSet("cerinco", "cp948-402-cpd948-402-cp948-403", ["CP948.402", "CPD948.402", "CP948.403"]),
+  stackedSet("cerinco", "cp948-414-cpd948-414-cp948-415", ["CP948.414", "CPD948.414", "CP948.415"]),
 ];
 
 /** Gạch ốp tường VIDECOR — VP936 = 300 × 600, VP948 = 400 × 800; mỗi ảnh ghép 3 viên trên → giữa → dưới. */
@@ -724,6 +792,9 @@ const videcor300x600: Sample[] = [
   stackedSet("videcor", "vp936-601v-vpd936-601-vp936-601", ["VP936.601V", "VPD936.601", "VP936.601"]),
   stackedSet("videcor", "vp936-602v-vpd936-602-vpd936-602", ["VP936.602V", "VPD936.602", "VP936.602"]),
   stackedSet("videcor", "vp936-603v-vpd936-603-vp936-603", ["VP936.603V", "VPD936.603", "VP936.603"]),
+  // Ô thứ 5: MƯỢN TẠM bộ VP948.505 của quy cách 400 × 800 (vẫn hiện ở nhóm đó) vì chưa có bộ 300 × 600 thứ năm.
+  // Có ảnh bộ 300 × 600 thật thì thay dòng này.
+  stackedSet("videcor", "vp948-505v-vpd948-505-vp948-505", ["VP948.505V", "VPD948.505", "VP948.505"]),
 ];
 
 const videcor400x800: Sample[] = [
@@ -737,28 +808,19 @@ const videcor400x800: Sample[] = [
 const mikadoSamples: Record<string, Sample[]> = {
   "300x600": mikado300x600,
   "400x800": mikado400x800,
-  "600x600": mikado600,
+  "600x600": [...mikado600, ...mikadoPremium600, ...mikado600Overflow],
   "800x800": mikado800,
 };
-const mikadoGroups = sizeGroups(0).map((group) => ({
+const mikadoGroups: SizeGroup[] = sizeGroups(0).map((group) => ({
   ...group,
   samples: mikadoSamples[group.id] ?? group.samples,
   stacked: group.id === "300x600" || group.id === "400x800",
-})).concat({
-  id: "premium600x600",
-  width: 600,
-  height: 600,
-  application: "Lát sàn",
-  finish: "Cao cấp",
-  stacked: false,
-  placement: "about" as const,
-  samples: mikadoPremium600,
-});
+}));
 
 /**
- * Giới thiệu MIKADO — NỘI DUNG MẪU (chưa được xác nhận), viết dựa trên các dòng sản phẩm có ở trang bên:
+ * Giới thiệu MIKADO — NỘI DUNG MẪU (chưa được xác nhận), viết dựa trên các dòng sản phẩm của thương hiệu:
  * gạch lát nền 600 × 600 / 800 × 800 và gạch ốp tường 300 × 600 / 400 × 800 (bộ 3 viên: chính, điểm nhấn, viền).
- * Thay bằng nội dung chính thức của thương hiệu khi có.
+ * Trang đôi chỉ hiện `lead`. Thay bằng nội dung chính thức của thương hiệu khi có.
  */
 const mikadoAbout: BrandProductPage["about"] = {
   eyebrow: "Thương hiệu",
@@ -819,16 +881,16 @@ const demoPage = (id: string, index: number): BrandProductPage => {
 };
 
 /**
- * Giữ trang giới thiệu mẫu, thay những nhóm sản phẩm đã có ảnh thật và bật bố cục bộ ba cho gạch chữ nhật.
+ * Giữ trang giới thiệu mẫu, thay những nhóm sản phẩm đã có ảnh thật và bật bố cục bộ ba cho gạch chữ nhật
+ * (trừ các nhóm trong `unstackedGroupIds`, vốn là từng viên rời).
  * Một nhóm được khai báo bằng mảng rỗng sẽ bị ẩn để không hiển thị ảnh demo sai quy cách.
  */
 const pageWithProducts = (
   id: string,
   samplesByGroup: Partial<Record<SizeGroup["id"], Sample[]>>,
-  aboutGroupId?: SizeGroup["id"],
   unstackedGroupIds: SizeGroup["id"][] = [],
 ): BrandProductPage => {
-  const page = demoPage(id, productOrder.indexOf(id));
+  const page = demoPage(id, BRAND_ORDER.indexOf(id));
   return {
     ...page,
     products: {
@@ -844,19 +906,12 @@ const pageWithProducts = (
             stacked: samples
               ? (group.id === "300x600" || group.id === "400x800") && !unstackedGroupIds.includes(group.id)
               : group.stacked,
-            placement: group.id === aboutGroupId ? "about" : group.placement,
           },
         ];
       }),
     },
   };
 };
-
-/** Dùng bố cục trưng bày có điểm nhấn cho các trang cần ưu tiên ảnh sản phẩm hơn phần giới thiệu chung. */
-const showcasePage = (page: BrandProductPage): BrandProductPage => ({
-  ...page,
-  products: { ...page.products, layout: "showcase" },
-});
 
 /** Trang đã có nội dung/ảnh thật riêng (ghi đè trang mẫu cùng id). */
 const customPages: Record<string, BrandProductPage> = {
@@ -866,28 +921,29 @@ const customPages: Record<string, BrandProductPage> = {
     "400x800": cerinco400x800,
     "600x600": cerinco600,
     "800x800": cerinco800,
-  }, "300x600"),
+  }),
   videcor: pageWithProducts("videcor", {
     "300x600": videcor300x600,
     "400x800": videcor400x800,
     "600x600": videcor600,
     "800x800": videcor800,
-  }, "300x600"),
-  goldentile: pageWithProducts("goldentile", { ...goldentileRectangle, ...goldentileSquare }, "300x600"),
-  feraza: pageWithProducts("feraza", { ...ferazaRectangle, ...ferazaSquare }, "300x600"),
+  }),
+  goldentile: pageWithProducts("goldentile", { ...goldentileRectangle, ...goldentileSquare }),
+  feraza: pageWithProducts("feraza", { ...ferazaRectangle, ...ferazaSquare }),
   claza: pageWithProducts("claza", { ...clazaRectangle, ...clazaSquare }),
-  lexxa: pageWithProducts(
-    "lexxa",
-    { ...lexxaRectangle, ...lexxaSquare, "300x600": lexxa300x600 },
-    "400x800",
-    ["300x600"],
-  ),
-  mostile: pageWithProducts("mostile", { ...mostileRectangle, ...mostileSquare }, "400x800"),
+  lexxa: pageWithProducts("lexxa", { ...lexxaRectangle, ...lexxaSquare, "300x600": lexxa300x600 }, ["300x600"]),
+  mostile: pageWithProducts("mostile", { ...mostileRectangle, ...mostileSquare }),
   lustile: pageWithProducts("lustile", { ...lustileRectangle, ...lustileSquare }),
-  cvgroup: pageWithProducts("cvgroup", { ...cvgroupRectangle, ...cvgroupSquare }, "300x600"),
-  alaska: showcasePage(pageWithProducts("alaska", { ...alaskaRectangle, ...alaskaSquare })),
-  nhuphat: showcasePage(pageWithProducts("nhuphat", { ...nhuphatRectangle, ...nhuphatSquare })),
+  cvgroup: pageWithProducts("cvgroup", { ...cvgroupRectangle, ...cvgroupSquare }),
+  alaska: pageWithProducts("alaska", { ...alaskaRectangle, ...alaskaSquare }),
+  nhuphat: pageWithProducts("nhuphat", { ...nhuphatRectangle, ...nhuphatSquare }),
 };
 
-/** Mọi thương hiệu đều có một trang đôi sản phẩm, đúng thứ tự `productOrder` (số trang khớp mục lục). */
-export const brandProductPages: BrandProductPage[] = productOrder.map((id, i) => customPages[id] ?? demoPage(id, i));
+/** Dữ liệu trang của một thương hiệu bất kỳ (trang đôi riêng hoặc nguồn cho trang đơn). */
+export const brandPageById = (id: string): BrandProductPage => customPages[id] ?? demoPage(id, BRAND_ORDER.indexOf(id));
+
+/**
+ * Các thương hiệu có trang đôi sản phẩm riêng, đúng thứ tự `productOrder` (số trang khớp mục lục).
+ * Các thương hiệu còn lại mỗi thương hiệu một trang đơn — xem lib/catalogue/brand-single-pages.ts.
+ */
+export const brandProductPages: BrandProductPage[] = productOrder.map(brandPageById);

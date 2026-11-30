@@ -6,59 +6,81 @@ import { Reveal } from "./motion";
 import { Page, PageBody, PageFooter, RunningHead, Spread } from "./page-frame";
 import { Photo } from "./photo";
 
-/** Trang trái — câu chuyện khởi nguồn, hình ảnh sản xuất và các cột mốc chính. */
+/** Trang trái — giới thiệu công ty, Giám đốc và dấu ấn vận hành của nhà máy. */
 function CompanyPage() {
-  const { eyebrow, title, lead, image, journey } = companyProfile;
+  const { eyebrow, title, lead, founded, image, performanceTitle, director, performance } = companyProfile;
   return (
     <Page side="left">
-      <div aria-hidden className="absolute right-0 top-0 h-[225px] w-[168px] bg-gradient-to-b from-brand-light/85 via-brand-tint/45 to-transparent" />
+      <div aria-hidden className="absolute right-0 top-0 h-[116px] w-[168px] bg-gradient-to-b from-brand-light/85 via-brand-tint/45 to-transparent" />
       <RunningHead side="left" label="Giới thiệu" />
 
       <PageBody side="left">
-        <Reveal className="flex items-end justify-between gap-6 pt-3">
-          <div>
-            <p className="text-[6.5px] font-medium uppercase tracking-[0.28em] text-brand-deep">{eyebrow}</p>
-            <h2 className="mt-3 max-w-[330px] font-display text-[38px] font-bold uppercase leading-[0.96] tracking-[0.015em] text-ink">{title}</h2>
+        {/* Tiêu đề + logo, khép lại bằng một đường kẻ xanh đậm. */}
+        <Reveal className="pt-3">
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              <p className="text-[6.5px] font-medium uppercase tracking-[0.28em] text-brand-deep">{eyebrow}</p>
+              <h2 className="mt-3 max-w-[340px] font-display text-[38px] font-bold uppercase leading-[0.94] tracking-[0.015em] text-ink">{title}</h2>
+            </div>
+            <div className="mb-1 shrink-0">
+              <CompanyLogo width={118} />
+            </div>
           </div>
-          <div className="mb-0.5 shrink-0">
-            <CompanyLogo width={132} />
-          </div>
+          <div className="mt-4 h-px bg-brand-deep" />
         </Reveal>
 
-        <Reveal delay={0.1} className="mt-6">
-          <div className="relative h-[300px] overflow-hidden border border-hairline bg-stone">
-            <Photo photo={image} sizes="760px" />
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-night/90 via-brand-night/5 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-5 text-white">
-              <div>
-                <p className="text-[5.5px] font-medium uppercase tracking-[0.22em] text-brand-tint">Dấu mốc hình thành</p>
-                <p className="mt-1 font-display font-lining text-[36px] font-semibold leading-none">2020</p>
+        {/* Mốc năm + câu dẫn. */}
+        <Reveal delay={0.08} className="mt-5 grid grid-cols-[auto_1fr] items-center gap-5">
+          <div className="border-r border-hairline pr-5">
+            <p className="font-lining text-[42px] font-semibold leading-[0.82] text-brand-deep">{founded.value}</p>
+            <p className="mt-2.5 text-[6px] font-semibold uppercase tracking-[0.22em] text-ink-soft">{founded.label}</p>
+          </div>
+          <p className="text-[10px] text-justify font-medium leading-[1.75] text-ink">{lead}</p>
+        </Reveal>
+
+        {/* Thẻ Giám đốc: chân dung chiếm trọn chiều cao thẻ, nội dung bên phải. */}
+        <Reveal delay={0.16} className="mt-6">
+          <div className="mt-3 grid grid-cols-[150px_1fr]">
+            <div className="relative bg-stone">
+              <Photo photo={director.photo} sizes="300px" />
+            </div>
+            <div className="min-w-0 px-5 pb-4 pt-[18px]">
+              <h3 className="font-display text-[25px] font-bold uppercase leading-none text-ink">{director.name}</h3>
+              <p className="mt-2 text-[6.5px] font-semibold uppercase leading-[1.55] tracking-[0.14em] text-brand">{director.role}</p>
+              <p className="mt-3 text-[9px] leading-[1.65] text-ink-soft">{director.introduction}</p>
+              <div className="mt-3 border-t border-hairline pt-3">
+                <p className="flex items-center gap-2 text-[6px] font-semibold uppercase tracking-[0.2em] text-brand-deep">
+                  <span aria-hidden className="h-[5px] w-[5px] bg-brand" />
+                  Định hướng điều hành
+                </p>
+                <p className="mt-2 text-[8.5px] leading-[1.6] text-ink">{director.management}</p>
               </div>
-              <p className="max-w-[250px] border-l border-white/35 pl-4 text-[7px] leading-[1.55] text-white/75">Từ nhà máy gạch đầu tiên tại Khu công nghiệp Phú Bài.</p>
             </div>
           </div>
         </Reveal>
 
-        <Reveal delay={0.18} className="mt-5">
-          <p className="border-l-2 border-brand pl-4 text-[11px] font-medium leading-[2.0] text-ink">{lead}</p>
-        </Reveal>
-
-        <Reveal delay={0.32} className="mt-12">
-          <div className="flex items-center gap-3">
-            <p className="shrink-0 text-[8px] font-semibold uppercase tracking-[0.18em] text-brand-deep">Hành trình phát triển</p>
-            <span className="h-px flex-1 bg-hairline" />
-          </div>
-          <ol className="mt-5 grid grid-cols-3 gap-4">
-            {journey.map((item, index) => (
-              <li key={item.title} className="grid grid-cols-[18px_1fr] gap-2">
-                <span className="font-lining text-[12px] font-semibold text-brand-deep">0{index + 1}</span>
-                <div>
-                  <p className="text-[11px] font-semibold leading-tight text-ink">{item.title}</p>
-                  <p className="mt-1 text-[9px] leading-[1.5] text-ink-soft">{item.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+        {/* Dấu ấn vận hành: ảnh nhà máy để lộ trọn vẹn, số liệu đặt trực tiếp trên ảnh ở mép dưới. */}
+        <Reveal delay={0.26} className="mt-6">
+          <figure className="relative m-0 h-[246px] overflow-hidden bg-stone">
+            <Photo photo={image} sizes="1010px" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand-night/95 via-brand-night/55 via-30% to-transparent to-60%" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-tr from-brand-night/70 via-transparent via-40% to-transparent" />
+            <figcaption className="absolute inset-x-0 bottom-0 px-5 pb-5 text-white">
+              <p className="text-[6.5px] font-semibold uppercase tracking-[0.24em] text-white/85">{performanceTitle}</p>
+              <div className="mt-3.5 grid grid-cols-[1fr_1fr_1.2fr] gap-4">
+                {performance.map((item, index) => (
+                  <div key={item.label} className={cn(index > 0 && "border-l border-white/40 pl-4")}>
+                    <p className="flex items-baseline gap-1.5 whitespace-nowrap">
+                      <span className="text-[8.5px] font-medium text-white/85">{item.prefix}</span>
+                      <span className="font-lining text-[30px] font-bold leading-[0.85]">{item.value}</span>
+                      <span className="text-[8.5px] font-medium text-white/85">{item.unit}</span>
+                    </p>
+                    <p className="mt-2.5 whitespace-nowrap text-[7px] font-medium leading-none text-white/80">{item.label}</p>
+                  </div>
+                ))}
+              </div>
+            </figcaption>
+          </figure>
         </Reveal>
       </PageBody>
 
