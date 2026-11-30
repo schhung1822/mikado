@@ -69,7 +69,9 @@ function ContentsPage() {
   const [introSection, brandsSection, productsSection, connectionSection] = tocSections;
   const firstPage = (folio: Folio | string) => (typeof folio === "string" ? folio.split("–")[0] : folio[0]);
   const lastPage = (folio: Folio | string) => (typeof folio === "string" ? folio.split("–").at(-1) ?? folio : folio[1]);
-  const pageRange = (first: Folio | string, last: Folio | string = first) => `${firstPage(first)}–${lastPage(last)}`;
+  // Mục chỉ chiếm một trang đơn (thương hiệu một trang) hiện một số trang thay vì khoảng "22–22".
+  const pageRange = (first: Folio | string, last: Folio | string = first) =>
+    firstPage(first) === lastPage(last) ? firstPage(first) : `${firstPage(first)}–${lastPage(last)}`;
 
   const menuGroups: {
     title: string;

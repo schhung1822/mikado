@@ -4,31 +4,37 @@ import type { PhotoRef } from "./types";
 export const companyProfile = {
   eyebrow: "Giới thiệu công ty",
   title: "Khái quát MIKADO-MT",
-  lead: "Năm 2020, Mikado chính thức triển khai xây dựng nhà máy Mikado-MT đầu tiên tại khu công nghiệp Phú Bài, đánh dấu bước tiến chiến lược tại thị trường miền Trung. Từng bước xây dựng nền tảng sản xuất vật liệu hoàn thiện bằng nguồn lực trong nước.",
+  lead: "Mikado chính thức triển khai xây dựng nhà máy Mikado-MT đầu tiên tại khu công nghiệp Phú Bài, đánh dấu bước tiến chiến lược tại thị trường miền Trung. Từng bước xây dựng nền tảng sản xuất vật liệu hoàn thiện bằng nguồn lực trong nước.",
+  /** Mốc năm đặt cạnh câu dẫn (lấy từ chính câu dẫn: nhà máy triển khai năm 2020). */
+  founded: { value: "2020", label: "Năm khởi đầu" },
   image: {
     src: "/images/daychuyen.jpg",
     alt: "Dây chuyền sản xuất tại nhà máy MIKADO-MT",
     focal: "52% 50%",
     fit: "cover",
   } satisfies PhotoRef,
-  milestones: [
-    { value: "2020", label: "Năm khởi nguồn" },
-    { value: "08", label: "Cổ đông sáng lập" },
-    { value: "11+", label: "Nhà máy trong hệ thống" },
-  ],
-  journey: [
-    {
-      title: "Nền móng trong nước",
-      text: "Mở rộng thêm nhà máy tại khu công nghiệp Phú Bài từ năm 2020",
-    },
-    {
-      title: "Mở rộng năng lực",
-      text: "Từng bước phát triển hệ thống nhà máy và danh mục vật liệu hoàn thiện đa dạng.",
-    },
-    {
-      title: "Vươn tới thị trường",
-      text: "Tiếp tục nâng cao chất lượng, năng lực cung ứng và sự hiện diện trong, ngoài nước.",
-    },
+  /** Tiêu đề của nhóm số liệu đặt trên ảnh (mép dưới). */
+  performanceTitle: "Dấu ấn vận hành năm 2024",
+  director: {
+    eyebrow: "Giám đốc MIKADO-MT",
+    name: "Trần Mạnh Hùng",
+    role: "Giám đốc kiêm Người đại diện theo pháp luật",
+    photo: {
+      src: "/images/tranmanhung.jpg",
+      alt: "Chân dung Giám đốc Trần Mạnh Hùng",
+      focal: "50% 50%",
+      fit: "cover",
+    } satisfies PhotoRef,
+    introduction:
+      "Ông Trần Mạnh Hùng đảm nhiệm vai trò Giám đốc từ khi doanh nghiệp đi vào hoạt động vào tháng 7/2020, trực tiếp điều hành Nhà máy gạch men Mikado Huế tại KCN Phú Bài, TP. Huế.",
+    management:
+      "Dưới sự điều hành của ông, doanh nghiệp tập trung tối ưu nguồn nguyên liệu và nhân lực địa phương, đồng thời đầu tư đồng bộ nhà xưởng, kho bãi và hệ thống kỹ thuật nhằm nâng cao năng lực cạnh tranh.",
+  },
+  /** Mỗi số liệu tách thành: từ ước lượng (`prefix`), con số (`value`, in lớn) và đơn vị (`unit`). */
+  performance: [
+    { prefix: "Hơn", value: "2,6", unit: "triệu m²", label: "Sản lượng gạch" },
+    { prefix: "Trên", value: "286", unit: "tỷ đồng", label: "Doanh thu" },
+    { prefix: "Gần", value: "9", unit: "triệu đồng", label: "Thu nhập bình quân/người/tháng" },
   ],
 };
 

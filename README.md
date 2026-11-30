@@ -10,7 +10,7 @@ Bản demo này có **8 mục**, theo đúng thứ tự trong `components/catalo
 | `contents` | trang đôi (trái nền xanh, phải nền trắng) | Trái: logo MIKADO-MT + 12 thương hiệu kèm thông tin liên hệ **demo**; phải: **mục lục** 15 trang đôi nội dung (giới thiệu công ty + tổng hợp thương hiệu + 12 thương hiệu + lời cảm ơn), trang 04–33 | 02–03 |
 | `company` | trang đôi (trái nền trắng, phải nền xanh) | **Giới thiệu công ty** (tiêu đề, logo MIKADO-MT, câu dẫn, đoạn giới thiệu, tầm nhìn/sứ mệnh/giá trị) và **Ban lãnh đạo** (3 khung chân dung 3:4 + tên/chức danh + thông điệp) — toàn bộ là nội dung demo | 04–05 |
 | `brands` | trang đôi | Tổng hợp 12 thương hiệu (bức tường logo, hàng cao theo tỷ lệ thật của logo) | 06–07 |
-| `mikado` | trang đôi (nền trắng) | **Trang sản phẩm MIKADO** — trái: giới thiệu thương hiệu (nội dung tạm); phải: 4 nhóm kích thước 300×600, 400×800, 600×600, 800×800, mỗi nhóm vài mẫu (ảnh tạm) | 08–09 |
+| `mikado` | trang đôi (nền trắng) | **Trang sản phẩm MIKADO** — trái: tên thương hiệu, câu dẫn và gạch ốp tường 300×600, 400×800 (mỗi quy cách 5 bộ); phải: gạch lát nền 600×600, 800×800 (mỗi quy cách 10 mẫu) | 08–09 |
 | `alaska` | trang đôi (nền xanh thương hiệu) | Trang sản phẩm demo thứ hai (logo Alaska thật; nội dung/ảnh tạm), cùng template | 10–11 |
 | `thanks` | trang đôi (cả hai trang nền xanh) | **Lời cảm ơn**: trái — khung ảnh lớn phủ lớp xanh tối, tiêu đề và lời cảm ơn (nội dung/ảnh tạm); phải — logo MIKADO-MT, đường kẻ, tên công ty, cột trụ sở/showroom (liên hệ demo) | 32–33 |
 | `back-cover` | trang đơn | Bìa cuối: logo MIKADO-MT, liên hệ (ẩn nếu chưa có dữ liệu) | — |
@@ -73,12 +73,13 @@ Tất cả là biến CSS `--cat-*` gắn trên `<html>` và dùng qua class Tai
 Điền `company.contact` (`address`, `hotline`, `email`, `website`) trong `company.ts`. Trường để trống thì dòng tương ứng tự ẩn; không có QR/thông tin giả.
 `company.fullName` để trống → bìa dùng "MIKADO-MT" làm tên công ty.
 
-### Trang MIKADO: nội dung và ảnh mẫu gạch
-- **Trang trái** (06): `mikadoProducts.about` — đoạn giới thiệu, 3 ý nổi bật và ảnh tràn lề đều là **nội dung/ảnh tạm**, thay bằng nội dung thật. Bỏ `about.image` thì ảnh ẩn.
-- **Trang phải** (07, 09…): `products.groups` — mỗi nhóm kích thước có `samples` (danh sách ô mẫu), `application` ("Lát sàn"/"Ốp tường") và `finish` ("Bóng, Matt"). Bố cục theo trang 16–17 tài liệu tham khảo: **lưới 5 cột**, ô nhãn (dấu ngoặc, kích thước lớn, ứng dụng/bề mặt) chiếm 2 cột đầu ở hàng đầu cùng **3 mẫu đầu**, các hàng sau **5 mẫu mỗi hàng**. Thêm/bớt `samples` thì số hàng tự đổi (trang đủ chỗ cho 4 nhóm với 5/5/8/8 mẫu; thêm nhiều hơn thì cần bớt mẫu hoặc caption sẽ làm hàng cao hơn).
-- **Ảnh mẫu gạch**: ảnh tạm là texture CC0 trong `public/images/products/` (`demoSamples` trong `products.ts`). Thay bằng ảnh thật: thả file vào thư mục đó rồi đổi `src` của từng mẫu (và có thể thêm `code` — mã mẫu hiện dưới ô, như "CP18.306" trong tài liệu tham khảo). Ô có tỷ lệ đúng viên gạch: vuông 1:1, chữ nhật 1:2 xoay ngang (300×600, 400×800).
-  Ảnh thật nên đúng tỷ lệ viên gạch; bỏ `fit: "cover"` để ảnh hiển thị nguyên vẹn bằng `contain`, không bị cắt. Ô không có `image` thì hiện khung trống đúng tỷ lệ.
-- `application` và `finish` hiện là giá trị **minh họa** theo tài liệu tham khảo, cần xác nhận cho từng thương hiệu (để trống thì dòng tương ứng ẩn). Các ô mẫu cùng cột rộng nên kích thước tương đối giữa các quy cách không còn vẽ theo tỷ lệ thật (giống tài liệu tham khảo).
+### Trang đôi thương hiệu (Mikado, Cerinco, Videcor, Golden Tile): bố cục và ảnh mẫu gạch
+Bố cục ít chữ, theo trang 14–17 tài liệu tham khảo: mỗi quy cách một ô nhãn (dấu ngoặc, kích thước lớn, ứng dụng/bề mặt) và **lưới 5 cột** bên dưới. Template: `components/catalogue/brand-product-page.tsx`.
+- **Trang trái**: tên thương hiệu, logo, một câu dẫn (`about.lead` — để `""` thì ẩn), rồi **gạch ốp tường** (các nhóm chữ nhật 300×600, 400×800) — mỗi quy cách **5 bộ** trên một hàng. `about.paragraphs` và `about.highlights` không còn hiện ở trang đôi (chỉ dùng cho trang đơn thương hiệu).
+- **Trang phải**: tiêu đề `products.title` và **gạch lát nền** (các nhóm vuông 600×600, 800×800) — mỗi quy cách **10 mẫu**, hai hàng × 5.
+- **Số mẫu mỗi quy cách** khai báo ở `SPREAD_SAMPLE_COUNT` trong `products.ts` (`wall: 5`, `floor: 10`). Nhóm **thiếu ảnh** thì tự lặp lại từ đầu danh sách cho đủ ô (ô trùng chỉ để giữ bố cục); thêm mẫu thật vào mảng `samples` của nhóm (ví dụ `cerinco600`, `mikado300x600`) thì ô trùng tự mất. Nhóm **thừa** thì chỉ hiện các mẫu đầu tiên — muốn đổi mẫu nào được hiện thì đổi thứ tự trong mảng.
+- **Ảnh mẫu gạch**: thả file vào `public/images/products/<thương hiệu>/square-web` (gạch vuông) hoặc `rectangle-web` (bộ ốp 3 viên ghép sẵn), rồi thêm một dòng `squareTile(...)` / `stackedSet(...)` kèm mã vào mảng tương ứng trong `products.ts`. Ô có tỷ lệ đúng viên gạch: vuông 1:1, bộ ốp 3 viên 2:3. Ô không có `image` thì hiện khung trống đúng tỷ lệ.
+- `application` và `finish` hiện là giá trị **minh họa** theo tài liệu tham khảo, cần xác nhận cho từng thương hiệu (để trống thì dòng tương ứng ẩn). Các ô mẫu cùng cột rộng nên kích thước tương đối giữa các quy cách không vẽ theo tỷ lệ thật (giống tài liệu tham khảo).
 
 ### Mục lục, số trang và liên hệ (trang đôi 02–03)
 - **Số trang** do `lib/catalogue/contents.ts` quyết định (một nguồn duy nhất): bìa đầu là trang 1, mục lục & liên hệ 02–03, các trang đôi nội dung bắt đầu từ 04, mỗi trang đôi hai số liên tiếp. Thứ tự trang sản phẩm theo thương hiệu là `productOrder` (MIKADO trước, còn lại theo chữ cái); đổi thứ tự hoặc thêm trang thì số trang ở trang sản phẩm và mục lục tự tính lại.
@@ -97,6 +98,13 @@ Các trang đôi sản phẩm thương hiệu tự xen kẽ nền theo thứ t�
 ### Menu bên trái
 Chỉ hiện thumbnail và tên mục (không có số trang); với trang thương hiệu là tên thương hiệu. Thanh điều khiển phía dưới vẫn hiện số trang.
 
+### Thương hiệu một trang (22–29)
+Mikado, Cerinco, Videcor và Golden Tile có trang đôi riêng. Tám thương hiệu còn lại **mỗi thương hiệu một trang đơn** (4 trang đôi): Feraza · Claza, Lexxa · Mostile, Lustile · CV Group, Alaska · Như Phát.
+- **Thương hiệu nào, nằm trang nào**: `singlePageBrandSpreads` trong `lib/catalogue/contents.ts`. Bỏ một id khỏi đó thì thương hiệu tự có lại trang đôi riêng; số trang và mục lục tự tính lại.
+- **Nội dung** (tên, logo, tiêu đề, câu dẫn, đoạn giới thiệu, ý nổi bật, mẫu gạch) lấy nguyên từ `products.ts` — sửa ở đó là trang đổi theo. Giữ đủ mọi mẫu; viên lát nền dùng chung ảnh cho 600 × 600 và 800 × 800 chỉ hiện một ô với hai mã (ô đặc = 600 × 600, ô rỗng = 800 × 800).
+- **Bố cục riêng từng trang**: `LAYOUTS` trong `lib/catalogue/brand-single-pages.ts` — mỗi thương hiệu một danh sách khối xếp từ trên xuống (`paragraphs`, `highlights`, `feature`, `wall`, `floor`), cân theo số mẫu: nhiều mẫu thì trang thiên về lưới sản phẩm, ít mẫu thì ô lớn hơn và có thêm ảnh, phần giới thiệu. `cols` là số cột của lưới (ít cột = ô lớn). Template: `components/catalogue/brand-single-spread.tsx`.
+- Khối đầu sát phần đầu trang, khối cuối sát lề dưới, khoảng trống chia đều ở giữa. Thêm nhiều mẫu mà tràn trang thì tăng `cols` hoặc bỏ bớt khối chữ của trang đó.
+
 ### Thêm trang sản phẩm thương hiệu khác (sau khi khách duyệt)
 Tạo thêm một object `BrandProductPage` trong `products.ts` (cùng cấu trúc `mikadoProducts`, logo lấy từ `brands.ts` như `alaskaProducts`) và thêm vào mảng `brandProductPages` — `entries.tsx` tự sinh mục và gán nền xen kẽ.
 
@@ -111,7 +119,7 @@ components/catalogue/
   unit-view.tsx          hiển thị cả trang đôi hoặc một nửa (dùng cho xem từng trang và thumbnail)
   page-frame.tsx     Page, SinglePage, Spread, RunningHead, PageFooter
   brands-spread.tsx      trang đôi thương hiệu
-  brand-product-page.tsx template trang đôi sản phẩm của một thương hiệu (trái: giới thiệu, phải: mẫu theo kích thước)
+  brand-product-page.tsx template trang đôi sản phẩm của một thương hiệu (trái: tên + gạch ốp tường, phải: gạch lát nền)
   covers.tsx, mosaic.tsx bìa đầu / bìa cuối + họa tiết ốp gạch
   entries.tsx        thứ tự các mục — thêm bìa (single) / trang đôi mới tại đây
   motion.tsx         Reveal + AnimationProvider (animation chỉ chạy trong trình xem)
