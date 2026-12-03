@@ -24,6 +24,11 @@ export interface Sample {
   code?: string;
   /** Nhiều mã, mỗi mã một dòng (ví dụ bộ 3 viên xếp chồng, từ trên xuống). Ưu tiên hơn `code`. */
   codes?: string[];
+  /**
+   * Số viên xếp chồng trong ảnh ghép khi KHÁC 3 — ví dụ 4 viên 300 × 600 cho khung 1 : 2 thay vì 2 : 3.
+   * Trên trang đôi thương hiệu, ô nhiều viên hơn cao vượt lên trên hàng; đáy khung và mã vẫn thẳng hàng.
+   */
+  tiles?: number;
 }
 
 /** Một nhóm kích thước = một khu vực trưng bày gồm vài mẫu cùng quy cách. */
@@ -598,7 +603,7 @@ const nhuphatSquare = squareSamples("nhuphat", [
   { file: "nph8810", code800: "NPH8810" },
 ]);
 
-const stackedSet = (brand: string, file: string, codes: string[]): Sample => ({
+const stackedSet = (brand: string, file: string, codes: string[], tiles?: number): Sample => ({
   image: {
     src: `/images/products/${brand}/rectangle-web/${file}.jpg`,
     alt: `Bộ gạch ốp ${codes.join(", ")}`,
@@ -606,6 +611,7 @@ const stackedSet = (brand: string, file: string, codes: string[]): Sample => ({
     fit: "contain",
   },
   codes,
+  ...(tiles ? { tiles } : {}),
 });
 
 /** Một viên gạch chữ nhật rời, hiển thị theo đúng tỷ lệ của nhóm thay vì tỷ lệ ảnh bộ xếp chồng. */
@@ -624,24 +630,28 @@ type RectangleSetDefinition = {
   file: string;
   group: RectangleGroupId;
   codes: string[];
+  /** Số viên trong ảnh ghép khi khác 3 — xem `Sample.tiles`. */
+  tiles?: number;
 };
 
 /** Nhóm các ảnh bộ gạch chữ nhật theo mã quy cách; mảng rỗng sẽ làm ẩn nhóm không có ảnh thật. */
 const rectangleSamples = (brand: string, sets: RectangleSetDefinition[]): Record<RectangleGroupId, Sample[]> => ({
-  "300x600": sets.filter((set) => set.group === "300x600").map((set) => stackedSet(brand, set.file, set.codes)),
-  "400x800": sets.filter((set) => set.group === "400x800").map((set) => stackedSet(brand, set.file, set.codes)),
+  "300x600": sets.filter((set) => set.group === "300x600").map((set) => stackedSet(brand, set.file, set.codes, set.tiles)),
+  "400x800": sets.filter((set) => set.group === "400x800").map((set) => stackedSet(brand, set.file, set.codes, set.tiles)),
 });
 
 const goldentileRectangle = rectangleSamples("goldentile", [
   { file: "gp936-800v-gpd936-800-gp936-800", group: "300x600", codes: ["GP936.800V", "GPD936.800", "GP936.800"] },
   { file: "gp936-801v-gpd936-801-gp936-801", group: "300x600", codes: ["GP936.801V", "GPD936.801", "GP936.801"] },
+  { file: "gp936-804-gpd936-804-gp936-805", group: "300x600", codes: ["GP936.804", "GPD936.804", "GP936.805"] },
+  { file: "gp936-807v-gpd936-807-gp936-807", group: "300x600", codes: ["GP936.807V", "GPD936.807", "GP936.807"] },
+  // Bộ 4 viên xếp chồng (ảnh 1 : 2) — đặt cuối hàng, khung cao hơn các bộ 3 viên.
   {
     file: "gp936-802v-gp936-802-gpd936-802-dp936-803",
     group: "300x600",
     codes: ["GP936.802V", "GP936.802", "GPD936.802", "DP936.803"],
+    tiles: 4,
   },
-  { file: "gp936-804-gpd936-804-gp936-805", group: "300x600", codes: ["GP936.804", "GPD936.804", "GP936.805"] },
-  { file: "gp936-807v-gpd936-807-gp936-807", group: "300x600", codes: ["GP936.807V", "GPD936.807", "GP936.807"] },
   { file: "gp948-708-gpd948-708-gp948-709", group: "400x800", codes: ["GP948.708", "GPD948.708", "GP948.709"] },
   { file: "gp948-801v-gpd-801-gp948-801", group: "400x800", codes: ["GP948.801V", "GPD.801", "GP948.801"] },
   { file: "gp948-810v-gp948-810-gp948-810", group: "400x800", codes: ["GP948.810V", "GP948.810", "GP948.810"] },

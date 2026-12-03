@@ -42,14 +42,28 @@ export const TONES = {
 const GRID_COLUMNS = 5;
 const GRID_GAP = 12;
 
+/** Số viên của một ảnh ghép xếp chồng khi mẫu không khai báo `tiles`. */
+const STACK_TILES = 3;
+
 /** Tỷ lệ khung của một ô mẫu — đúng tỷ lệ viên gạch: vuông thì 1:1, chữ nhật 1:2 (dọc hoặc xoay ngang). */
-function tileAspect(group: SizeGroup) {
+function tileAspect(group: SizeGroup, tiles = STACK_TILES) {
   const long = Math.max(group.width, group.height);
   const short = Math.min(group.width, group.height);
   if (group.width === group.height) return "1 / 1";
-  // Ảnh ghép 3 viên chữ nhật xếp chồng: rộng = cạnh dài, cao = 3 × cạnh ngắn.
-  if (group.stacked) return `${long} / ${short * 3}`;
+  // Ảnh ghép các viên chữ nhật xếp chồng: rộng = cạnh dài, cao = số viên × cạnh ngắn (mặc định 3 viên).
+  if (group.stacked) return `${long} / ${short * tiles}`;
   return group.orientation === "landscape" ? `${long} / ${short}` : `${short} / ${long}`;
+}
+
+/**
+ * Ô ghép nhiều hơn 3 viên cao hơn các ô cùng hàng: phần cao thêm NHÔ LÊN khoảng trống bên phải nhãn quy cách
+ * (margin âm tính theo bề rộng cột) để đáy khung và dòng mã vẫn thẳng hàng, và hàng không dài thêm xuống dưới.
+ */
+function tileRise(group: SizeGroup, tiles = STACK_TILES) {
+  if (!group.stacked || tiles <= STACK_TILES) return undefined;
+  const long = Math.max(group.width, group.height);
+  const short = Math.min(group.width, group.height);
+  return `${(-(tiles - STACK_TILES) * short * 100) / long}%`;
 }
 
 /**
@@ -102,12 +116,24 @@ function SizeSpecLabel({ group, tone }: { group: SizeGroup; tone: PageTone }) {
 }
 
 /** Một ô mẫu. Chưa có ảnh: khung trống. Có ảnh: ảnh nằm đúng khung (mặc định hiển thị nguyên ảnh, không crop). */
-function SampleTile({ sample, aspect, label, tone }: { sample: Sample; aspect: string; label: string; tone: PageTone }) {
+function SampleTile({
+  sample,
+  aspect,
+  rise,
+  label,
+  tone,
+}: {
+  sample: Sample;
+  aspect: string;
+  rise?: string;
+  label: string;
+  tone: PageTone;
+}) {
   const { image, code, codes } = sample;
   const lines = codes ?? (code ? [code] : []);
   const t = TONES[tone];
   return (
-    <figure className="m-0 min-w-0 self-start">
+    <figure className="m-0 min-w-0 self-start" style={rise ? { marginTop: rise } : undefined}>
       <div
         role="img"
         aria-label={image ? image.alt : `Khung ảnh trống, gạch ${label} mm`}
@@ -131,7 +157,6 @@ function SampleTile({ sample, aspect, label, tone }: { sample: Sample; aspect: s
 
 /** Một quy cách: nhãn kích thước phía trên, bên dưới là lưới 5 cột với đúng số mẫu của quy cách đó. */
 function SizeSection({ group, tone }: { group: SizeGroup; tone: PageTone }) {
-  const aspect = tileAspect(group);
   const label = `${group.width} × ${group.height}`;
   return (
     <section aria-label={`Gạch ${label} mm`}>
@@ -141,7 +166,14 @@ function SizeSection({ group, tone }: { group: SizeGroup; tone: PageTone }) {
         style={{ gridTemplateColumns: `repeat(${GRID_COLUMNS}, minmax(0, 1fr))`, columnGap: GRID_GAP, rowGap: 10 }}
       >
         {spreadSamples(group).map((sample, i) => (
-          <SampleTile key={i} sample={sample} aspect={aspect} label={label} tone={tone} />
+          <SampleTile
+            key={i}
+            sample={sample}
+            aspect={tileAspect(group, sample.tiles)}
+            rise={tileRise(group, sample.tiles)}
+            label={label}
+            tone={tone}
+          />
         ))}
       </div>
     </section>
